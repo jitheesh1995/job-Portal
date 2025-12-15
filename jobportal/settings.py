@@ -145,8 +145,8 @@ EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 
-EMAIL_HOST_USER = 'jitheeshmagnus@gmail.com'
-EMAIL_HOST_PASSWORD = 'tmjvsnawxzprbaxo'  # 16-char App Password, NO SPACES
+EMAIL_HOST_USER = 'jitheeshmeenus@gmail.com'
+EMAIL_HOST_PASSWORD = 'tejvsniwxzprbaxo'  # 16-char App Password, NO SPACES
 
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
