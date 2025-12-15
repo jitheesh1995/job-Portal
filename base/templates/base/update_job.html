@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-4">
+    <button onclick="history.back()"
+        class="text-blue-600 hover:text-blue-800 font-medium flex items-center gap-1">
+        ← Back
+    </button>
+</div>
+
+<div class="max-w-2xl mx-auto bg-white shadow-md rounded-xl p-8">
+    <h2 class="text-2xl font-semibold mb-6">Update Job</h2>
+
+    <form method="POST" class="space-y-6">
+        {% csrf_token %}
+
+        {% for field in form %}
+            {% if field.name != "status" %}
+                <!-- NORMAL FIELDS -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.errors %}
+                        <p class="text-red-600 text-sm mt-1">
+                            {{ field.errors.0 }}
+                        </p>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <!-- STATUS TOGGLE (Open / Closed) -->
+        <div class="space-y-2">
+            <label class="block text-sm font-medium text-gray-700">
+                Job Status
+            </label>
+
+            <div class="flex items-center gap-3">
+                <span class="text-sm text-gray-600">Closed</span>
+
+                <!-- Toggle Switch -->
+                <input type="hidden" name="status" value="closed">
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input 
+                        type="checkbox"
+                        name="status"
+                        value="open"
+                        class="sr-only peer"
+                        {% if form.instance.status == "open" %} checked {% endif %}
+                    >
+
+                    <div class="w-11 h-6 bg-gray-300 rounded-full peer peer-checked:bg-blue-600 transition"></div>
+                    <div class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full shadow transform peer-checked:translate-x-5 transition"></div>
+                </label>
+
+                <span class="text-sm text-gray-600">Open</span>
+            </div>
+        </div>
+
+        <button 
+            type="submit"
+            class="w-full bg-blue-600 text-white py-3 rounded-lg font-medium
+                   hover:bg-blue-700 transition">
+            Update Job
+        </button>
+    </form>
+</div>
+
+{% endblock %}

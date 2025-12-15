@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Employer Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="space-y-10">
+
+    <!-- Stats Section -->
+    <section class="grid sm:grid-cols-3 gap-6">
+        
+        <div class="bg-white p-6 rounded-xl shadow text-center">
+            <p class="text-xl font-bold text-blue-600">{{ active_jobs }}</p>
+            <p class="text-gray-600 text-sm">Active Jobs</p>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow text-center">
+            <p class="text-xl font-bold text-blue-600">{{ total_Applicants }}</p>
+            <p class="text-gray-600 text-sm">Total Applicants</p>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow text-center">
+            <p class="text-xl font-bold text-blue-600">{{ new_applicants }}</p>
+            <p class="text-gray-600 text-sm">New Applicants</p>
+        </div>
+
+    </section>
+
+
+    <!-- Job Management -->
+    <section class="bg-white rounded-xl shadow p-8">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold">Your Job Postings</h2>
+
+            <a href="{% url 'create_job' %}"
+               class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                + Post a New Job
+            </a>
+        </div>
+
+        {% if jobs %}
+        <div class="space-y-8">
+            {% for job in jobs %}
+            <article class="border border-gray-200 rounded-lg p-5 hover:shadow-lg transition">
+                <div class="flex justify-between items-start">
+                    <div>
+
+                    <div class="flex items-center gap-2">
+                    <a href="{% url 'job_details' job.id %}"
+                    class="text-xl font-semibold text-blue-700 hover:text-blue-900">
+                        {{ job.title }}
+                    </a>
+
+                    <!-- STATUS BADGE -->
+                    <span class="
+                        px-2 py-1 text-xs font-semibold rounded-full
+                        {% if job.status == 'open' %}
+                            bg-green-100 text-green-700
+                        {% else %}
+                            bg-red-100 text-red-700
+                        {% endif %}">
+                        {{ job.get_status_display }}
+                    </span>
+                    </div> 
+                        <p class="text-sm text-gray-500">{{ job.location }}</p>
+                        <p class="text-xs text-gray-400 mt-1">
+                            Posted: {{ job.created|date:"d M Y" }}
+                        </p>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <a href="{% url 'update_job' job.id %}"
+                           class="bg-gray-700 text-white px-3 py-2 rounded-lg text-sm hover:bg-black transition">
+                            Edit
+                        </a>
+
+                        <form action="{% url 'delete_job' job.id %}">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="bg-red-500 text-white px-3 py-2 rounded-lg text-sm hover:bg-red-600 transition">
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <p class="text-gray-600 mt-3">{{ job.description|truncatechars:120 }}</p>
+            </article>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <p class="text-gray-500">No jobs posted yet.</p>
+        {% endif %}
+    </section>
+
+
+    <!-- Recent Applications -->
+    <section class="bg-white rounded-xl shadow p-8">
+        <h2 class="text-xl font-bold mb-6">Recent Job Applications</h2>
+
+        {% if jobs %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="bg-gray-100 text-gray-600 text-sm">
+                    <tr>
+                        <th class="p-3">Job Title</th>
+                        <th class="p-3">Applicants</th>
+                        <th class="p-3">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in jobs %}
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="p-3">{{ job.title }}</td>
+                        <td class="p-3">{{ job.applicant_count }}</td>
+                        <td class="p-3">
+                            {% if job.applicant_count > 0 %}
+                            <a href="{% url 'review_application' job.id %}"
+                               class="text-blue-600 hover:text-blue-800">
+                               Review
+                            </a>
+                            {% else %}
+                            <span class="text-gray-400 text-sm">No applications</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-gray-500">No jobs found.</p>
+        {% endif %}
+    </section>
+
+
+    <!-- Company Settings -->
+    <!-- Company Settings -->
+    <section class="bg-white rounded-xl shadow p-8">
+    <h2 class="text-xl font-bold mb-4">Company Profile</h2>
+
+    <!-- LOGO BLOCK -->
+    <div class="mb-6 flex items-center">
+    <div class="h-16 w-16 rounded-full overflow-hidden border shadow-sm">
+
+        {% if request.user.company.logo %}
+            <!-- User uploaded photo -->
+            <img src="{{ request.user.company.logo.url }}"
+                 alt="Profile Photo"
+                 class="object-cover rounded-full"
+                 style="width:64px;height:64px;display:block;">
+        {% else %}
+            <!-- Default static image -->
+            <img src="{% static 'images/em_default.png' %}"
+                 alt="Default Profile"
+                 class="object-cover rounded-full"
+                 style="width:64px;height:64px;display:block;">
+        {% endif %}
+
+    </div>
+</div>
+
+
+<!-- END LOGO BLOCK -->
+
+
+    <p><strong>Name:</strong> {{ request.user.company.name }}</p>
+
+    <p class="mt-1">
+        <strong>Website:</strong>
+        <a href="{{ request.user.company.website }}" target="_blank" class="text-blue-600 hover:text-blue-800">
+            {{ request.user.company.website }}
+        </a>
+    </p>
+
+    <p class="mt-1"><strong>Description:</strong> {{ request.user.company.description }}</p>
+
+    <a href="{% url 'edit_company' %}"
+       class="inline-block mt-4 bg-gray-800 text-white px-4 py-2 rounded-lg hover:bg-black transition">
+        Edit Company Profile
+    </a>
+</section>
+
+
+</div>
+
+{% endblock %}

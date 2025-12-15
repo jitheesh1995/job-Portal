@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Job Details{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <button onclick="history.back()"
+        class="text-blue-600 hover:text-blue-800 font-medium flex items-center gap-1">
+        ← Back
+    </button>
+</div>
+<div class="bg-white rounded-xl shadow p-8">
+
+    <!-- Job Header -->
+    <header class="border-b pb-6 mb-6">
+        <h1 class="text-3xl font-bold text-gray-900">{{ job.title }}</h1>
+        <p class="text-lg text-gray-700 mt-2">{{ job.company.name }}</p>
+
+        <div class="flex gap-3 text-sm text-gray-600 mt-3">
+            <span class="bg-gray-100 px-3 py-1 rounded-full">{{ job.location }}</span>
+
+            {% if job.category %}
+            <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full">{{ job.category }}</span>
+            {% endif %}
+
+            {% if job.created %}
+            <span class="text-gray-500">
+                Posted on {{ job.created|date:"d M Y" }}
+            </span>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Description Section -->
+    <section class="mb-8">
+        <h2 class="text-xl font-semibold mb-2">Job Description</h2>
+        <p class="text-gray-700 leading-relaxed">{{ job.description }}</p>
+    </section>
+
+    <!-- Company Website -->
+    {% if job.company.website %}
+    <section class="mb-8">
+        <h2 class="text-xl font-semibold mb-2">Company Website</h2>
+        <a href="{{ job.company.website }}" target="_blank" class="text-blue-600 hover:text-blue-800">
+            {{ job.company.website }}
+        </a>
+    </section>
+    {% endif %}
+
+    <!-- About Company -->
+    {% if job.company.description %}
+    <section class="mb-8">
+        <h2 class="text-xl font-semibold mb-2">About the Company</h2>
+        <p class="text-gray-700 leading-relaxed">{{ job.company.description }}</p>
+    </section>
+    {% endif %}
+
+    <hr class="my-8">
+
+    <!-- Actions -->
+    <section>
+        {% if request.user.is_authenticated %}
+            {% if request.user.role == "candidate" %}
+
+                <!-- Save Job Button -->
+                <form method="post" action="{% url 'toggle_save_job' job.id %}" class="inline">
+                    {% csrf_token %}
+                    {% if saved_job_exists %}
+                        <button type="submit"
+                                class="px-5 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition">
+                            Unsave Job
+                        </button>
+                    {% else %}
+                        <button type="submit"
+                                class="px-5 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition">
+                            Save Job
+                        </button>
+                    {% endif %}
+                </form>
+
+                <!-- Apply Job Button -->
+                {% if application_exists %}
+                    <button disabled
+                            class="px-5 py-2 bg-gray-300 text-gray-600 rounded-lg ml-3 cursor-not-allowed">
+                        Already Applied
+                    </button>
+                {% else %}
+                    <form method="post" action="{% url 'apply_job' job.id %}" class="inline ml-3">
+                        {% csrf_token %}
+                        <button type="submit"
+                                class="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                            Apply Now
+                        </button>
+                    </form>
+                {% endif %}
+
+            {% else %}
+                <p class="text-gray-600 text-sm mt-2">Only candidates can apply or save jobs.</p>
+            {% endif %}
+        {% else %}
+            <p class="text-gray-600 text-sm mt-2">
+                <a href="{% url 'login' %}" class="text-blue-600 hover:text-blue-800">
+                    Login to apply or save this job
+                </a>
+            </p>
+        {% endif %}
+    </section>
+
+</div>
+
+{% endblock %}
